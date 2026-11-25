@@ -1,0 +1,42 @@
+name: Forecast
+
+# Questions open for about three hours at random times. Off until the repository
+# variable BOT_ENABLED is "true"; it can always be started by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [check, rehearse, test, tournament]
+        default: check
+  schedule:
+    - cron: "17,47 * * * *"
+
+concurrency:
+  group: forecast
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  forecast:
+    if: github.event_name == 'workflow_dispatch' || vars.BOT_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked --no-dev
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: uv run --no-dev python main.py "$MODE"
+        env:
+          MODE: ${{ inputs.mode || 'tournament' }}
+          PUBLISH: ${{ vars.PUBLISH }}
+          FORECAST_MODEL: ${{ vars.FORECAST_MODEL }}
+          RESEARCH_MODEL: ${{ vars.RESEARCH_MODEL }}
+          METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
