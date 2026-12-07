@@ -1,0 +1,13 @@
+[project]
+name = "genesis-forecaster"
+version = "0.1.0"
+description = "A hobby forecasting bot for Metaculus's bot tournaments"
+requires-python = ">=3.12,<3.14"
+dependencies = ["forecasting-tools>=0.3.7,<0.4"]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
